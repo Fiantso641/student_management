@@ -1,0 +1,11 @@
+{
+    "name": "etu/gestion-etudiants",
+    "description": "Gestion des étudiants avec Flight PHP et SQLite",
+    "type": "project",
+    "require": {
+        "php": ">=8.1",
+        "ext-pdo": "*",
+        "ext-pdo_sqlite": "*",
+        "flightphp/core": "^3.0"
+    }
+}
