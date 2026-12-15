@@ -3,6 +3,39 @@ declare(strict_types=1);
 
 class CommandeModel
 {
+    public static function valider(array $data): array
+    {
+        $erreurs = [];
+        $client = $data['client'] ?? null;
+        if (!is_string($client) || trim($client) === '') {
+            $erreurs['client'] = 'obligatoire';
+        } elseif (mb_strlen(trim($client)) > 120) {
+            $erreurs['client'] = '120 caractères maximum';
+        }
+
+        $montant = $data['montant'] ?? null;
+        $montantValide = is_int($montant) && $montant >= 0;
+        if (is_string($montant) && preg_match('/\A\d+\z/', $montant)) {
+            $montantValide = filter_var($montant, FILTER_VALIDATE_INT) !== false;
+        }
+        if (!$montantValide) {
+            $erreurs['montant'] = 'entier positif attendu';
+        }
+
+        $statuts = ['en_attente', 'payee', 'expediee', 'annulee'];
+        if (!is_string($data['statut'] ?? null) || !in_array($data['statut'], $statuts, true)) {
+            $erreurs['statut'] = 'statut invalide';
+        }
+
+        $dateCmd = $data['date_cmd'] ?? null;
+        $date = is_string($dateCmd) ? DateTime::createFromFormat('!Y-m-d', $dateCmd) : false;
+        if (!$date || $date->format('Y-m-d') !== $dateCmd) {
+            $erreurs['date_cmd'] = 'date AAAA-MM-JJ invalide';
+        }
+
+        return $erreurs;
+    }
+
     public static function lister(): array
     {
         $pdo = Flight::db();

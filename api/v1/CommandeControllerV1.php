@@ -86,28 +86,22 @@ class CommandeControllerV1
 
     private static function validerDonnees(array $data): ?array
     {
-        $client = isset($data['client']) && is_string($data['client'])
-            ? trim($data['client'])
-            : '';
-        $montant = $data['montant'] ?? null;
-        $statut = $data['statut'] ?? null;
-        $dateCmd = $data['date_cmd'] ?? null;
-        $statuts = ['en_attente', 'payee', 'expediee', 'annulee'];
-        $date = is_string($dateCmd) ? DateTime::createFromFormat('!Y-m-d', $dateCmd) : false;
-
-        if ($client === '' || mb_strlen($client) > 120
-            || !is_int($montant) || $montant < 0
-            || !is_string($statut) || !in_array($statut, $statuts, true)
-            || !is_string($dateCmd) || !$date || $date->format('Y-m-d') !== $dateCmd) {
-            Reponse::erreur('Données de commande invalides', 400);
+        $erreurs = CommandeModel::valider($data);
+        if ($erreurs) {
+            $message = implode('; ', array_map(
+                static fn(string $champ, string $erreur): string => "$champ : $erreur",
+                array_keys($erreurs),
+                array_values($erreurs)
+            ));
+            Reponse::erreur($message, 400);
             return null;
         }
 
         return [
-            'client' => $client,
-            'montant' => $montant,
-            'statut' => $statut,
-            'date_cmd' => $dateCmd,
+            'client' => trim($data['client']),
+            'montant' => (int) $data['montant'],
+            'statut' => $data['statut'],
+            'date_cmd' => $data['date_cmd'],
         ];
     }
 }
