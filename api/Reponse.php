@@ -12,4 +12,9 @@ class Reponse
     {
         Flight::json(['erreur' => $message], $code);
     }
+
+    public static function sansContenu(): void
+    {
+        Flight::response()->status(204);
+    }
 }

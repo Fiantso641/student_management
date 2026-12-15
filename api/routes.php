@@ -6,8 +6,15 @@ require_once __DIR__ . '/Reponse.php';
 
 Flight::group('/api/v1', function (): void {
     Flight::route('GET /commandes', [CommandeControllerV1::class, 'lister']);
+    Flight::route('POST /commandes', [CommandeControllerV1::class, 'creer']);
     Flight::route('GET /commandes/@id:[0-9]+', function (string $id): void {
         CommandeControllerV1::lire((int) $id);
+    });
+    Flight::route('PUT /commandes/@id:[0-9]+', function (string $id): void {
+        CommandeControllerV1::modifier((int) $id);
+    });
+    Flight::route('DELETE /commandes/@id:[0-9]+', function (string $id): void {
+        CommandeControllerV1::supprimer((int) $id);
     });
 });
 
