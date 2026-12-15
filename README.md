@@ -1,105 +1,57 @@
-# Gestion des étudiants — Flight PHP + SQLite
+# Gestion des commandes — Flight PHP + SQLite
 
-Fonctionnalités : authentification par rôles, tableau de bord, gestion des commandes (création et consultation), gestion des étudiants
-(date de naissance, e-mail unique, recherche, filtres, tri et pagination), corbeille avec
-restauration, journal d'audit administrateur, préférences par compte (français/anglais et alertes)
-et reprise hors ligne du formulaire d'ajout sans doublon.
+Application légère de gestion des commandes avec une interface web et une API REST JSON v1. Les commandes partagent le même modèle et la même base SQLite.
 
-## À compléter (cherche `TODO`)
+> L’interface web et l’API ne demandent pas d’authentification. Utilisez cette configuration pour le TP ou en local, pas pour exposer le service à Internet sans ajouter une authentification et des contrôles d’accès.
 
-| Fichier | Valeur | Rôle |
-|---|---|---|
-| `config.php` | `ETU000000` | Ton numéro ETU (navbar + footer) |
-| `config.php` | `username` | Nom d'utilisateur de l'administrateur |
-| `config.php` | `ChangeMe123!` | Mot de passe initial de l'administrateur |
-| `app/views/students/form.php` | `ETU000123` | Exemple de format de matricule (facultatif) |
+## Installation et lancement
 
-## Installation
-
-Prérequis : PHP 8.1+ (extension `pdo_sqlite` activée) et [Composer](https://getcomposer.org).
+Prérequis : PHP 8.1+ avec `pdo_sqlite` et Composer.
 
 ```bash
 composer install
 php -S localhost:8000 -t public
 ```
 
-Ouvre http://localhost:8000 et connecte-toi avec le `username` / mot de passe de `config.php`.
+Ouvrir http://localhost:8000/commandes. Le fichier `database/gestion.sqlite` et la table `commandes` sont créés automatiquement.
 
-Rôles disponibles :
+## Interface web
 
-| Rôle | Consultation | Ajout / modification | Suppression |
-|---|---:|---:|---:|
-| `admin` | Oui | Oui | Oui |
-| `gestionnaire` | Oui | Oui | Non |
-| `lecteur` | Oui | Non | Non |
+- `GET /commandes` : consulter la liste et les statistiques.
+- `POST /commandes` : enregistrer une commande (formulaire protégé par CSRF).
 
-Comptes de démonstration configurables dans `config.php` :
+Champs : client, montant entier en Ariary, statut (`en_attente`, `payee`, `expediee`, `annulee`) et date `AAAA-MM-JJ`.
 
-- Administrateur : `username` / `ChangeMe123!`
-- Gestionnaire : `gestionnaire` / `Gestion123!`
-- Lecteur : `lecteur` / `Lecture123!`
+## API REST v1
 
-Au premier lancement, `database/gestion.sqlite` est créé automatiquement avec les comptes
-configurés et 5 étudiants de démonstration (désactivable avec `'seed_demo' => false`).
-Les étudiants supprimés sont conservés dans la corbeille; seul l'administrateur peut les effacer
-définitivement. La restauration est disponible pour les rôles `admin` et `gestionnaire`.
+Toutes les réponses sont en JSON.
 
-Le journal `/admin/journal` (administrateur seulement) conserve les connexions réussies/échouées,
-les déconnexions, les changements de profil et les opérations sur les étudiants. Il ne contient
-ni mot de passe ni jeton.
-
-Les préférences se règlent depuis `/preferences` et sont enregistrées par compte dans SQLite;
-elles sont donc retrouvées après reconnexion ou depuis un autre navigateur. Le formulaire de création
-d'étudiant conserve sa saisie dans l'onglet s'il perd la connexion. Un jeton d'envoi idempotent
-empêche de créer un second étudiant lorsque le serveur a reçu la première requête mais que la réponse
-n'a pas atteint le navigateur.
-
-L'alerte adaptée au contexte étudiant indique le nombre d'étudiants dans la corbeille et mène à celle-ci.
-Les alertes de stock et de commandes en retard ne s'appliquent pas à cette application.
-
-> Pour changer le compte admin après le premier lancement, supprime `database/gestion.sqlite` et relance.
-
-## Apache
-
-Pointe le DocumentRoot vers le dossier `public/` (le `.htaccess` fait la réécriture vers `index.php`).
-
-## Structure
-
-```
-config.php
-composer.json
-app/bootstrap.php     # session, SQLite, tables, utilitaires
-app/routes.php        # toutes les routes
-app/views/            # layout, login, dashboard, commandes, profil, préférences, étudiants, journal
-public/index.php      # point d'entrée
-public/css/style.css
-schema.sql            # schéma SQLite de référence
-seed.sql              # étudiants de démonstration
-database/             # fichier SQLite (auto-créé)
-```
-
-## Routes
-
-| Méthode | URL | Rôle |
+| Méthode | URL | Résultat |
 |---|---|---|
-| GET/POST | `/login` | Connexion |
-| POST | `/logout` | Déconnexion (protégée par CSRF) |
-| GET | `/dashboard` | Tableau de bord |
-| GET/POST | `/commandes` | Consulter et enregistrer des commandes (admin, gestionnaire pour l’ajout) |
-| GET | `/students?q=&filiere=&niveau=&sort=&direction=&page=` | Liste, recherche, filtres, tri et pagination |
-| GET/POST | `/students/create`, `/students` | Ajout |
-| GET/POST | `/students/{id}/edit` | Modification |
-| POST | `/students/{id}/delete` | Mise en corbeille |
-| GET | `/students/trash` | Corbeille (admin, gestionnaire) |
-| POST | `/students/{id}/restore` | Restauration (admin, gestionnaire) |
-| POST | `/students/{id}/purge` | Suppression définitive (admin seulement) |
-| GET | `/admin/journal` | Journal filtrable et paginé (admin seulement) |
-| GET/POST | `/profile` | Modifier son nom d'utilisateur et son mot de passe |
-| GET/POST | `/preferences` | Langue (français/anglais) et alertes du tableau de bord |
+| GET | `/api/v1/commandes` | Liste des commandes (`200`) |
+| GET | `/api/v1/commandes/{id}` | Lire une commande (`200`, sinon `404`) |
+| POST | `/api/v1/commandes` | Créer (`201` et en-tête `Location`) |
+| PUT | `/api/v1/commandes/{id}` | Modifier (`200`, `400` si données invalides, `404` si absente) |
+| DELETE | `/api/v1/commandes/{id}` | Supprimer (`204` sans corps, `404` si absente) |
 
-## Fonctions non implémentées
+Exemple de création :
 
-L'inscription publique, la réinitialisation de mot de passe par e-mail, la vérification d'adresse
-e-mail et la gestion hors ligne de l'ensemble de l'application ne sont pas incluses. La reprise
-hors ligne couvre uniquement la création d'étudiant. La page des commandes permet leur création et
-leur consultation; la modification et la suppression des commandes ne sont pas incluses.
+```bash
+curl -i -X POST http://localhost:8000/api/v1/commandes \\
+  -H 'Content-Type: application/json' \\
+  -d '{"client":"Rakoto","montant":15000,"statut":"en_attente","date_cmd":"2026-12-15"}'
+```
+
+Les changements envoyés à l’API sont visibles sur la page web, car les deux utilisent `CommandeModel`.
+
+## Structure principale
+
+- `app/bootstrap.php` : initialisation Flight, SQLite et utilitaires web.
+- `app/routes.php` : routes de l’interface commandes.
+- `app/views/commandes.php` : page de gestion.
+- `api/routes.php` : routes API versionnées séparément.
+- `api/v1/CommandeControllerV1.php` : contrôleur API.
+- `api/Reponse.php` : réponses JSON et erreurs.
+- `models/CommandeModel.php` : accès aux données.
+- `schema.sql` : schéma SQLite de référence.
+- `public/index.php` : point d’entrée.

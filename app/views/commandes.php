@@ -1,6 +1,6 @@
 <div class="page-head">
     <div>
-        <h1><?= e(t('Commandes')) ?></h1>
+        <h1>Commandes</h1>
         <p class="muted">Consultez et enregistrez les commandes clients.</p>
     </div>
 </div>
@@ -20,7 +20,6 @@
     </section>
 </div>
 
-<?php if (can_manage_students()): ?>
 <section class="card">
     <h2>Nouvelle commande</h2>
     <form method="post" action="/commandes" data-disable-on-submit>
@@ -56,7 +55,6 @@
         </div>
     </form>
 </section>
-<?php endif; ?>
 
 <section class="card">
     <h2>Historique des commandes</h2>
