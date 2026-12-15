@@ -44,6 +44,17 @@ curl -i -X POST http://localhost:8000/api/v1/commandes \\
 
 Les changements envoyés à l’API sont visibles sur la page web, car les deux utilisent `CommandeModel`.
 
+## API REST v2
+
+La v2 expose les mêmes opérations sous `/api/v2`, avec un contrat JSON distinct :
+
+- les listes sont enveloppées dans `data` et `meta` et acceptent `page`, `limite` et `statut` ;
+- la date est nommée `date_commande` ;
+- le montant est un objet, par exemple `{"valeur":15000,"devise":"MGA"}` ;
+- les erreurs comprennent un code, un message et les erreurs par champ dans `champs`.
+
+Les deux versions réutilisent `CommandeModel` et gardent leurs présentateurs indépendants. Pour vérifier que les réponses v1 n’ont pas changé, démarrer le serveur puis exécuter `tests/v1.sh`.
+
 ## Structure principale
 
 - `app/bootstrap.php` : initialisation Flight, SQLite et utilitaires web.

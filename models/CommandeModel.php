@@ -36,11 +36,46 @@ class CommandeModel
         return $erreurs;
     }
 
-    public static function lister(): array
+    public static function lister(?string $statut = null, ?int $limite = null, int $decalage = 0): array
     {
         $pdo = Flight::db();
-        return $pdo->query('SELECT * FROM commandes ORDER BY id')
-            ->fetchAll(PDO::FETCH_ASSOC);
+        $sql = 'SELECT * FROM commandes';
+        if ($statut !== null) {
+            $sql .= ' WHERE statut = :statut';
+        }
+        $sql .= ' ORDER BY id';
+        if ($limite !== null) {
+            $sql .= ' LIMIT :limite OFFSET :decalage';
+        } elseif ($decalage > 0) {
+            $sql .= ' LIMIT -1 OFFSET :decalage';
+        }
+
+        $stmt = $pdo->prepare($sql);
+        if ($statut !== null) {
+            $stmt->bindValue(':statut', $statut, PDO::PARAM_STR);
+        }
+        if ($limite !== null) {
+            $stmt->bindValue(':limite', $limite, PDO::PARAM_INT);
+            $stmt->bindValue(':decalage', max(0, $decalage), PDO::PARAM_INT);
+        } elseif ($decalage > 0) {
+            $stmt->bindValue(':decalage', $decalage, PDO::PARAM_INT);
+        }
+        $stmt->execute();
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public static function compter(?string $statut = null): int
+    {
+        $pdo = Flight::db();
+        if ($statut === null) {
+            return (int) $pdo->query('SELECT COUNT(*) FROM commandes')->fetchColumn();
+        }
+
+        $stmt = $pdo->prepare('SELECT COUNT(*) FROM commandes WHERE statut = :statut');
+        $stmt->execute(['statut' => $statut]);
+
+        return (int) $stmt->fetchColumn();
     }
 
     public static function trouver(int $id): ?array

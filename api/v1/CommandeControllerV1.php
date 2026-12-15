@@ -5,7 +5,11 @@ class CommandeControllerV1
 {
     public static function lister(): void
     {
-        Reponse::ok(CommandeModel::lister());
+        $liste = array_map(
+            [CommandePresenterV1::class, 'presenter'],
+            CommandeModel::lister()
+        );
+        Reponse::ok($liste);
     }
 
     public static function lire(int $id): void
@@ -16,7 +20,7 @@ class CommandeControllerV1
             return;
         }
 
-        Reponse::ok($commande);
+        Reponse::ok(CommandePresenterV1::presenter($commande));
     }
 
     public static function creer(): void
@@ -33,7 +37,7 @@ class CommandeControllerV1
 
         $id = CommandeModel::creer($commande);
         Flight::response()->header('Location', "/api/v1/commandes/$id");
-        Reponse::ok(CommandeModel::trouver($id), 201);
+        Reponse::ok(CommandePresenterV1::presenter(CommandeModel::trouver($id)), 201);
     }
 
     public static function modifier(int $id): void
@@ -60,7 +64,7 @@ class CommandeControllerV1
             return;
         }
 
-        Reponse::ok($updated);
+        Reponse::ok(CommandePresenterV1::presenter($updated));
     }
 
     public static function supprimer(int $id): void

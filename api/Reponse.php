@@ -13,6 +13,17 @@ class Reponse
         Flight::json(['erreur' => $message], $code);
     }
 
+    public static function erreurV2(string $code, string $message, array $champs = [], int $httpCode = 400): void
+    {
+        Flight::json([
+            'erreur' => [
+                'code' => $code,
+                'message' => $message,
+                'champs' => (object) $champs,
+            ],
+        ], $httpCode);
+    }
+
     public static function sansContenu(): void
     {
         Flight::response()->status(204);
