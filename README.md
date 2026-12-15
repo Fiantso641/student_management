@@ -1,6 +1,6 @@
 # Gestion des étudiants — Flight PHP + SQLite
 
-Fonctionnalités : authentification par rôles, tableau de bord, gestion des étudiants
+Fonctionnalités : authentification par rôles, tableau de bord, gestion des commandes (création et consultation), gestion des étudiants
 (date de naissance, e-mail unique, recherche, filtres, tri et pagination), corbeille avec
 restauration, journal d'audit administrateur, préférences par compte (français/anglais et alertes)
 et reprise hors ligne du formulaire d'ajout sans doublon.
@@ -70,7 +70,7 @@ config.php
 composer.json
 app/bootstrap.php     # session, SQLite, tables, utilitaires
 app/routes.php        # toutes les routes
-app/views/            # layout, login, dashboard, profil, préférences, étudiants, journal
+app/views/            # layout, login, dashboard, commandes, profil, préférences, étudiants, journal
 public/index.php      # point d'entrée
 public/css/style.css
 schema.sql            # schéma SQLite de référence
@@ -85,6 +85,7 @@ database/             # fichier SQLite (auto-créé)
 | GET/POST | `/login` | Connexion |
 | POST | `/logout` | Déconnexion (protégée par CSRF) |
 | GET | `/dashboard` | Tableau de bord |
+| GET/POST | `/commandes` | Consulter et enregistrer des commandes (admin, gestionnaire pour l’ajout) |
 | GET | `/students?q=&filiere=&niveau=&sort=&direction=&page=` | Liste, recherche, filtres, tri et pagination |
 | GET/POST | `/students/create`, `/students` | Ajout |
 | GET/POST | `/students/{id}/edit` | Modification |
@@ -100,5 +101,5 @@ database/             # fichier SQLite (auto-créé)
 
 L'inscription publique, la réinitialisation de mot de passe par e-mail, la vérification d'adresse
 e-mail et la gestion hors ligne de l'ensemble de l'application ne sont pas incluses. La reprise
-hors ligne couvre uniquement la création d'étudiant. Les fonctionnalités de produits, de stock,
-de commandes et leur historique ne s'appliquent pas à ce projet de gestion d'étudiants.
+hors ligne couvre uniquement la création d'étudiant. La page des commandes permet leur création et
+leur consultation; la modification et la suppression des commandes ne sont pas incluses.

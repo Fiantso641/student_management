@@ -256,6 +256,84 @@ Flight::route('GET /dashboard', function () {
     ]);
 });
 
+// ---------- Commandes ----------
+Flight::route('GET /commandes', function () {
+    require_auth();
+    $db = Flight::db();
+    $commandes = $db->query('SELECT * FROM commandes ORDER BY date_cmd DESC, id DESC')->fetchAll();
+    $stats = $db->query(
+        "SELECT COUNT(*) AS total, SUM(CASE WHEN statut = 'en_attente' THEN 1 ELSE 0 END) AS en_attente,
+                COALESCE(SUM(montant), 0) AS montant_total FROM commandes"
+    )->fetch();
+
+    view('commandes', [
+        'title' => 'Commandes',
+        'commandes' => $commandes,
+        'stats' => $stats,
+        'commande' => ['date_cmd' => date('Y-m-d'), 'statut' => 'en_attente'],
+        'errors' => [],
+    ]);
+});
+
+Flight::route('POST /commandes', function () {
+    require_auth();
+    require_permission('manage');
+    csrf_check();
+
+    $request = Flight::request()->data;
+    $commande = [
+        'client' => trim((string) $request->client),
+        'montant' => trim((string) $request->montant),
+        'statut' => (string) $request->statut,
+        'date_cmd' => (string) $request->date_cmd,
+    ];
+    $errors = [];
+
+    if ($commande['client'] === '' || mb_strlen($commande['client']) > 120) {
+        $errors['client'] = 'Saisissez un nom de client (120 caractères maximum).';
+    }
+    if (!preg_match('/\A\d+\z/', $commande['montant']) || filter_var($commande['montant'], FILTER_VALIDATE_INT) === false) {
+        $errors['montant'] = 'Le montant doit être un nombre entier positif en Ariary.';
+    }
+    $date = DateTime::createFromFormat('!Y-m-d', $commande['date_cmd']);
+    if (!$date || $date->format('Y-m-d') !== $commande['date_cmd']) {
+        $errors['date_cmd'] = 'Saisissez une date valide.';
+    }
+    $statuts = ['en_attente', 'payee', 'expediee', 'annulee'];
+    if (!in_array($commande['statut'], $statuts, true)) {
+        $errors['statut'] = 'Choisissez un statut valide.';
+    }
+
+    if (!$errors) {
+        $stmt = Flight::db()->prepare(
+            'INSERT INTO commandes (client, montant, statut, date_cmd) VALUES (:client, :montant, :statut, :date_cmd)'
+        );
+        $stmt->execute([
+            'client' => $commande['client'],
+            'montant' => (int) $commande['montant'],
+            'statut' => $commande['statut'],
+            'date_cmd' => $commande['date_cmd'],
+        ]);
+        flash('success', 'Commande ajoutée avec succès.');
+        Flight::redirect('/commandes');
+        return;
+    }
+
+    $db = Flight::db();
+    $commandes = $db->query('SELECT * FROM commandes ORDER BY date_cmd DESC, id DESC')->fetchAll();
+    $stats = $db->query(
+        "SELECT COUNT(*) AS total, SUM(CASE WHEN statut = 'en_attente' THEN 1 ELSE 0 END) AS en_attente,
+                COALESCE(SUM(montant), 0) AS montant_total FROM commandes"
+    )->fetch();
+    view('commandes', [
+        'title' => 'Commandes',
+        'commandes' => $commandes,
+        'stats' => $stats,
+        'commande' => $commande,
+        'errors' => $errors,
+    ]);
+});
+
 // ---------- Corbeille ----------
 Flight::route('GET /students/trash', function () {
     require_auth();

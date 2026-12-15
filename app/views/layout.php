@@ -24,6 +24,7 @@ $isList = $uri === '/students' || (str_starts_with($uri, '/students/') && str_en
         <ul>
             <li><a class="<?= str_starts_with($uri, '/dashboard') ? 'active' : '' ?>" href="/dashboard"><?= e(t('Tableau de bord')) ?></a></li>
             <li><a class="<?= $isList ? 'active' : '' ?>" href="/students"><?= e(t('Étudiants')) ?></a></li>
+            <li><a class="<?= $uri === '/commandes' ? 'active' : '' ?>" href="/commandes"><?= e(t('Commandes')) ?></a></li>
             <?php if (can_manage_students()): ?>
                 <li><a class="<?= $uri === '/students/create' ? 'active' : '' ?>" href="/students/create"><?= e(t('Ajouter')) ?></a></li>
                 <li><a class="<?= $uri === '/students/trash' ? 'active' : '' ?>" href="/students/trash"><?= e(t('Corbeille')) ?></a></li>
