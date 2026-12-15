@@ -6,6 +6,7 @@ if (!is_file(__DIR__ . '/../vendor/autoload.php')) {
     exit('Dépendances manquantes : exécutez "composer install" à la racine du projet.');
 }
 require __DIR__ . '/../vendor/autoload.php';
+require_once __DIR__ . '/../models/CommandeModel.php';
 
 $config = require __DIR__ . '/../config.php';
 Flight::set('config', $config);

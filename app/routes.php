@@ -259,17 +259,11 @@ Flight::route('GET /dashboard', function () {
 // ---------- Commandes ----------
 Flight::route('GET /commandes', function () {
     require_auth();
-    $db = Flight::db();
-    $commandes = $db->query('SELECT * FROM commandes ORDER BY date_cmd DESC, id DESC')->fetchAll();
-    $stats = $db->query(
-        "SELECT COUNT(*) AS total, SUM(CASE WHEN statut = 'en_attente' THEN 1 ELSE 0 END) AS en_attente,
-                COALESCE(SUM(montant), 0) AS montant_total FROM commandes"
-    )->fetch();
 
     view('commandes', [
         'title' => 'Commandes',
-        'commandes' => $commandes,
-        'stats' => $stats,
+        'commandes' => CommandeModel::lister(),
+        'stats' => CommandeModel::statistiques(),
         'commande' => ['date_cmd' => date('Y-m-d'), 'statut' => 'en_attente'],
         'errors' => [],
     ]);
@@ -305,10 +299,7 @@ Flight::route('POST /commandes', function () {
     }
 
     if (!$errors) {
-        $stmt = Flight::db()->prepare(
-            'INSERT INTO commandes (client, montant, statut, date_cmd) VALUES (:client, :montant, :statut, :date_cmd)'
-        );
-        $stmt->execute([
+        CommandeModel::creer([
             'client' => $commande['client'],
             'montant' => (int) $commande['montant'],
             'statut' => $commande['statut'],
@@ -319,16 +310,10 @@ Flight::route('POST /commandes', function () {
         return;
     }
 
-    $db = Flight::db();
-    $commandes = $db->query('SELECT * FROM commandes ORDER BY date_cmd DESC, id DESC')->fetchAll();
-    $stats = $db->query(
-        "SELECT COUNT(*) AS total, SUM(CASE WHEN statut = 'en_attente' THEN 1 ELSE 0 END) AS en_attente,
-                COALESCE(SUM(montant), 0) AS montant_total FROM commandes"
-    )->fetch();
     view('commandes', [
         'title' => 'Commandes',
-        'commandes' => $commandes,
-        'stats' => $stats,
+        'commandes' => CommandeModel::lister(),
+        'stats' => CommandeModel::statistiques(),
         'commande' => $commande,
         'errors' => $errors,
     ]);
